@@ -20,7 +20,6 @@
       --ink-brown: #4a2c18;
       --ink-muted: #6e482c;
       --accent: #85461e;
-      --accent-hover: #a86228;
     }
 
     * {
@@ -36,7 +35,7 @@
         #140b05;
       color: var(--ink-dark);
       min-height: 100vh;
-      padding: 32px 20px;
+      padding: 22px 16px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -51,7 +50,7 @@
       background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
       border: 2px solid #59361e;
       border-radius: 12px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
     }
 
@@ -61,8 +60,8 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid rgba(242, 230, 207, 0.16);
     }
 
@@ -110,13 +109,174 @@
       background: linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-mid) 100%);
       border: 1.5px solid #5c381f;
       border-radius: 8px;
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
-    /* Expand Overlay Toggle Bar */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .field input {
+      background: #faf2e2;
+      border: 1px solid #9c764e;
+      border-radius: 5px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      color: var(--ink-dark);
+      outline: none;
+      width: 100%;
+    }
+
+    .field input.mono {
+      font-family: "Source Code Pro", monospace;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(133, 70, 30, 0.2);
+    }
+
+    .banks-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px dashed rgba(74, 44, 24, 0.3);
+      padding-top: 12px;
+    }
+
+    .banks-header span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-brown);
+    }
+
+    .banks-header small {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .banks-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bank-item {
+      display: grid;
+      grid-template-columns: 1fr 145px 76px;
+      gap: 10px;
+      align-items: center;
+      background: rgba(250, 242, 226, 0.62);
+      border: 1px solid rgba(138, 100, 64, 0.45);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    @media (max-width: 560px) {
+      .bank-item {
+        grid-template-columns: 1fr 105px 68px;
+        gap: 6px;
+      }
+    }
+
+    .bank-item.is-hidden {
+      opacity: 0.58;
+      background: rgba(216, 190, 148, 0.35);
+    }
+
+    .bank-item input {
+      background: #faf2e2;
+      border: 1px solid #b59168;
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-size: 13px;
+      color: var(--ink-dark);
+      width: 100%;
+      outline: none;
+    }
+
+    .bank-item input.mono {
+      font-family: "Source Code Pro", monospace;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-vis {
+      border: 1px solid #8a6440;
+      border-radius: 4px;
+      padding: 7px 6px;
+      font-family: "Proza Libre", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: #dfd0b2;
+      color: var(--ink-brown);
+      text-align: center;
+    }
+
+    .btn-vis.is-hidden {
+      background: #4a2c18;
+      color: #f2e6cf;
+      border-color: #251409;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: rgba(74, 44, 24, 0.08);
+      border: 1px dashed rgba(74, 44, 24, 0.35);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-item span:first-child {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .summary-item span:last-child {
+      font-family: "Source Code Pro", monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
     .expand-bar {
       display: flex;
       align-items: center;
@@ -191,183 +351,145 @@
       transform: translateX(21px);
     }
 
-    .field-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-
-    .field input {
-      background: #faf2e2;
-      border: 1px solid #9c764e;
-      border-radius: 5px;
-      padding: 9px 11px;
-      font-size: 13.5px;
-      color: var(--ink-dark);
-      outline: none;
-      width: 100%;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .field input.mono {
-      font-family: "Source Code Pro", monospace;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .field input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(133, 70, 30, 0.2);
-    }
-
-    /* 5-Bank Ledger Section */
-    .banks-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    /* Bottom Display & Layout Controls */
+    .bottom-controls-divider {
       border-top: 1px dashed rgba(74, 44, 24, 0.3);
-      padding-top: 14px;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .banks-header span {
-      font-size: 11px;
+    .bottom-controls-divider span {
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--ink-brown);
     }
 
-    .banks-header small {
-      font-size: 11px;
-      color: var(--ink-muted);
-    }
-
-    .banks-editor {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .bank-item {
+    .controls-bottom-grid {
       display: grid;
-      grid-template-columns: 1fr 150px 76px;
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      align-items: center;
-      background: rgba(250, 242, 226, 0.62);
-      border: 1px solid rgba(138, 100, 64, 0.45);
-      border-radius: 6px;
-      padding: 8px 10px;
-      transition: opacity 0.15s ease;
     }
 
-    @media (max-width: 560px) {
-      .bank-item {
-        grid-template-columns: 1fr 110px 68px;
-        gap: 6px;
+    @media (max-width: 680px) {
+      .controls-bottom-grid {
+        grid-template-columns: 1fr;
       }
     }
 
-    .bank-item.is-hidden {
-      opacity: 0.58;
-      background: rgba(216, 190, 148, 0.35);
+    .control-box {
+      background: rgba(74, 44, 24, 0.08);
+      border: 1px solid rgba(74, 44, 24, 0.26);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .bank-item input {
-      background: #faf2e2;
-      border: 1px solid #b59168;
-      border-radius: 4px;
-      padding: 7px 9px;
-      font-size: 13px;
-      color: var(--ink-dark);
-      width: 100%;
-      outline: none;
+    .control-box-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .bank-item input.mono {
-      font-family: "Source Code Pro", monospace;
-      font-weight: 600;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+    .mode-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
     }
 
-    .bank-item input:focus {
-      border-color: var(--accent);
-    }
-
-    .btn-vis {
+    .mode-btn {
+      padding: 7px 4px;
+      border-radius: 5px;
       border: 1px solid #8a6440;
+      background: #faf2e2;
+      color: var(--ink-brown);
+      font-family: "Proza Libre", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.is-active {
+      background: linear-gradient(180deg, #9a5325 0%, #753b16 100%);
+      color: #f9efe0;
+      border-color: #4a2c18;
+    }
+
+    .scale-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scale-row input[type="range"] {
+      flex: 1;
+      accent-color: #85461e;
+      cursor: pointer;
+    }
+
+    .scale-val {
+      font-family: "Source Code Pro", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .btn-mini-reset {
+      border: 1px solid #8a6440;
+      background: #faf2e2;
+      color: var(--ink-brown);
       border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .side-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .side-btn {
       padding: 7px 6px;
+      border-radius: 5px;
+      border: 1px solid #8a6440;
+      background: #faf2e2;
+      color: var(--ink-brown);
       font-family: "Proza Libre", sans-serif;
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
-      background: #dfd0b2;
-      color: var(--ink-brown);
-      text-align: center;
+      transition: all 0.15s ease;
     }
 
-    .btn-vis.is-hidden {
-      background: #4a2c18;
-      color: #f2e6cf;
-      border-color: #251409;
-    }
-
-    /* Summary Strip */
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      background: rgba(74, 44, 24, 0.08);
-      border: 1px dashed rgba(74, 44, 24, 0.35);
-      border-radius: 6px;
-      padding: 12px 14px;
-    }
-
-    .summary-item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .summary-item span:first-child {
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-
-    .summary-item span:last-child {
-      font-family: "Source Code Pro", monospace;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink-dark);
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 10px;
+    .side-btn.is-active {
+      background: linear-gradient(180deg, #9a5325 0%, #753b16 100%);
+      color: #f9efe0;
+      border-color: #4a2c18;
     }
 
     .btn-primary {
-      flex: 1;
+      width: 100%;
       background: linear-gradient(180deg, #9a5325 0%, #753b16 100%);
       border: 1px solid #b87336;
       border-radius: 5px;
@@ -401,31 +523,19 @@
       </div>
 
       <div class="ledger-sheet">
-        <!-- Expand Overlay Toggle -->
-        <label class="expand-bar" for="chk-expanded">
-          <div class="expand-copy">
-            <strong>Expand Savings Overlay</strong>
-            <span>Show 5-bank breakdown overlay mode</span>
-          </div>
-          <div class="toggle-switch">
-            <input type="checkbox" id="chk-expanded" />
-            <span class="toggle-slider"></span>
-          </div>
-        </label>
-
-        <!-- Title, Currency & Goal -->
+        <!-- Main Goal, Title & Currency -->
         <div class="field-grid">
           <div class="field">
-            <label for="inp-title">Main Title</label>
-            <input id="inp-title" type="text" />
+            <label for="inp-goal">Savings Goal</label>
+            <input id="inp-goal" class="mono" type="number" min="1" step="500" />
           </div>
           <div class="field">
             <label for="inp-currency">Currency Symbol</label>
             <input id="inp-currency" type="text" maxlength="6" />
           </div>
           <div class="field">
-            <label for="inp-goal">Savings Goal</label>
-            <input id="inp-goal" class="mono" type="number" min="1" step="500" />
+            <label for="inp-title">Main Title</label>
+            <input id="inp-title" type="text" />
           </div>
         </div>
 
@@ -452,9 +562,60 @@
           </div>
         </div>
 
-        <div class="btn-row">
-          <button class="btn-primary" id="btn-copy-params" type="button">Copy OBS Params</button>
+        <!-- Expand Overlay Toggle -->
+        <label class="expand-bar" for="chk-expanded">
+          <div class="expand-copy">
+            <strong>Expand Savings Overlay</strong>
+            <span>Expands smoothly into full 5-bank breakdown from any style</span>
+          </div>
+          <div class="toggle-switch">
+            <input type="checkbox" id="chk-expanded" />
+            <span class="toggle-slider"></span>
+          </div>
+        </label>
+
+        <!-- Bottom Style, Size & Corner Controls -->
+        <div class="bottom-controls-divider">
+          <span>Overlay Style, Size &amp; Stream Side</span>
         </div>
+
+        <div class="controls-bottom-grid">
+          <div class="control-box">
+            <div class="control-box-label">
+              <span>Overlay Style</span>
+              <span id="active-mode-label">FULL</span>
+            </div>
+            <div class="mode-group" role="group" aria-label="Overlay style">
+              <button type="button" class="mode-btn" data-mode="full">Full</button>
+              <button type="button" class="mode-btn" data-mode="mini2">Mini 2</button>
+              <button type="button" class="mode-btn" data-mode="mini1">Mini 1</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="control-box-label">
+              <span>Overlay &amp; Text Size</span>
+              <button type="button" class="btn-mini-reset" id="btn-reset-scale">100%</button>
+            </div>
+            <div class="scale-row">
+              <input type="range" id="rng-scale" min="75" max="125" step="5" value="100" />
+              <span class="scale-val" id="val-scale">100%</span>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="control-box-label">
+              <span>Top Corner</span>
+              <span id="active-side-label">RIGHT</span>
+            </div>
+            <div class="side-group" role="group" aria-label="Horizontal corner">
+              <button type="button" class="side-btn" data-side="right">Right</button>
+              <button type="button" class="side-btn" data-side="left">Left</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btn-copy-params" type="button">Copy OBS Params</button>
       </div>
     </div>
   </div>
@@ -468,6 +629,9 @@
         title: "MY SAVINGS",
         goal: 100000,
         currency: "$",
+        mode: "full",
+        scale: 100,
+        side: "right",
         expanded: false,
         banks: [
           { id: "blackwater", name: "Blackwater Bank", amount: 22500, hidden: false },
@@ -478,6 +642,13 @@
         ]
       };
 
+      const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
+      const sideButtons = Array.from(document.querySelectorAll(".side-btn"));
+      const activeModeLabel = document.getElementById("active-mode-label");
+      const activeSideLabel = document.getElementById("active-side-label");
+      const rngScale = document.getElementById("rng-scale");
+      const valScale = document.getElementById("val-scale");
+      const btnResetScale = document.getElementById("btn-reset-scale");
       const chkExpanded = document.getElementById("chk-expanded");
       const inpTitle = document.getElementById("inp-title");
       const inpCurrency = document.getElementById("inp-currency");
@@ -493,8 +664,25 @@
         channel = new BroadcastChannel(CHANNEL_NAME);
       } catch (e) {}
 
+      function clampScale(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return 100;
+        return Math.min(125, Math.max(75, Math.round(num)));
+      }
+
+      function normalizeMode(m) {
+        return m === "mini1" || m === "mini2" || m === "full" ? m : "full";
+      }
+
+      function normalizeSide(s) {
+        return s === "left" ? "left" : "right";
+      }
+
       function normalizeState(raw) {
         const merged = Object.assign({}, DEFAULT_STATE, raw || {});
+        merged.mode = normalizeMode(merged.mode);
+        merged.scale = clampScale(merged.scale);
+        merged.side = normalizeSide(merged.side);
         if (!Array.isArray(merged.banks) || merged.banks.length === 0) {
           merged.banks = DEFAULT_STATE.banks.map((b) => Object.assign({}, b));
         }
@@ -570,7 +758,21 @@
         });
       }
 
-      function syncSummaryAndInputs(s, rebuildBanks) {
+      function syncUI(s, rebuildBanks) {
+        modeButtons.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.mode === s.mode);
+        });
+        activeModeLabel.textContent =
+          s.mode === "mini1" ? "MINI 1" : s.mode === "mini2" ? "MINI 2" : "FULL";
+
+        sideButtons.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.side === s.side);
+        });
+        activeSideLabel.textContent = s.side === "left" ? "LEFT" : "RIGHT";
+
+        rngScale.value = s.scale;
+        valScale.textContent = s.scale + "%";
+
         chkExpanded.checked = Boolean(s.expanded);
         inpTitle.value = s.title;
         inpCurrency.value = s.currency || "$";
@@ -596,7 +798,7 @@
 
       function publish(patch, rebuildBanks) {
         state = normalizeState(Object.assign({}, state, patch));
-        syncSummaryAndInputs(state, rebuildBanks);
+        syncUI(state, rebuildBanks);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
@@ -604,6 +806,26 @@
           channel.postMessage({ type: "STATE_UPDATE", payload: state });
         }
       }
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          publish({ mode: btn.dataset.mode }, false);
+        });
+      });
+
+      sideButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          publish({ side: btn.dataset.side }, false);
+        });
+      });
+
+      rngScale.addEventListener("input", () => {
+        publish({ scale: clampScale(rngScale.value) }, false);
+      });
+
+      btnResetScale.addEventListener("click", () => {
+        publish({ scale: 100 }, false);
+      });
 
       chkExpanded.addEventListener("change", () =>
         publish({ expanded: chkExpanded.checked }, false)
@@ -620,6 +842,9 @@
 
       btnCopy.addEventListener("click", async () => {
         const q = new URLSearchParams({
+          mode: state.mode,
+          scale: state.scale,
+          side: state.side,
           goal: state.goal,
           expanded: state.expanded ? "1" : "0"
         });
@@ -637,7 +862,7 @@
         channel.addEventListener("message", (event) => {
           if (event.data && event.data.type === "STATE_UPDATE") {
             state = normalizeState(event.data.payload);
-            syncSummaryAndInputs(state, true);
+            syncUI(state, true);
           }
         });
       }
@@ -646,12 +871,12 @@
         if (event.key === STORAGE_KEY && event.newValue) {
           try {
             state = normalizeState(JSON.parse(event.newValue));
-            syncSummaryAndInputs(state, true);
+            syncUI(state, true);
           } catch (e) {}
         }
       });
 
-      syncSummaryAndInputs(state, true);
+      syncUI(state, true);
     })();
   </script>
 </body>

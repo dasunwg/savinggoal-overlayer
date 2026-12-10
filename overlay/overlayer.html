@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=500, initial-scale=1.0" />
-  <title>OBS Savings Overlay — 500×600</title>
+  <title>OBS Savings Overlay — Multi-Style 500×600</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -24,6 +24,7 @@
       --track-border: #8a6440;
       --fill-start: #5e3015;
       --fill-mid: #85461e;
+      --ui-scale: 1;
     }
 
     * {
@@ -43,7 +44,6 @@
       user-select: none;
     }
 
-    /* 500x600 outer OBS frame aligned to top so card expands downward cleanly */
     .obs-frame {
       width: 500px;
       height: 600px;
@@ -51,12 +51,37 @@
       background: transparent;
       display: flex;
       align-items: flex-start;
-      justify-content: center;
+      justify-content: flex-end;
+    }
+
+    .obs-frame.align-left {
+      justify-content: flex-start;
+    }
+
+    /* Applies user scale only while NOT expanded so expanded card never exceeds 500x600 */
+    .scale-wrapper {
+      transform: scale(var(--ui-scale));
+      transform-origin: top right;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      justify-content: flex-end;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .obs-frame.align-left .scale-wrapper {
+      transform-origin: top left;
+      justify-content: flex-start;
+    }
+
+    .scale-wrapper.is-expanded-lock {
+      transform: scale(1);
     }
 
     .ledger-card {
       position: relative;
       width: 488px;
+      min-height: 284px;
       max-height: 288px;
       border-radius: 8px;
       background:
@@ -69,11 +94,18 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transition:
+        width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        min-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease;
     }
 
-    .ledger-card.is-expanded {
-      max-height: 588px;
+    .ledger-card.is-updated {
+      box-shadow:
+        0 0 0 2px rgba(184, 115, 54, 0.45),
+        0 6px 16px rgba(20, 10, 4, 0.44),
+        inset 0 0 22px rgba(133, 70, 30, 0.22);
     }
 
     .ledger-card::before {
@@ -108,7 +140,7 @@
     .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 1.5px 1.5px; }
     .corner.br { bottom: 8px; right: 8px; border-width: 0 1.5px 1.5px 0; }
 
-    /* Top 288px Section (Compact Main Overlay View) */
+    /* FULL MODE */
     .top-half {
       position: relative;
       z-index: 1;
@@ -150,12 +182,6 @@
       color: var(--ink-brown);
       box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
-      transition: background 0.3s ease, border-color 0.3s ease;
-    }
-
-    .ledger-card.is-expanded .bank-badge {
-      background: rgba(133, 70, 30, 0.18);
-      border-color: rgba(133, 70, 30, 0.75);
     }
 
     .bank-badge svg {
@@ -176,6 +202,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
 
     .metric-caption {
@@ -189,12 +216,13 @@
 
     .total-amount {
       font-family: "Source Code Pro", monospace;
-      font-size: 56px;
+      font-size: 52px;
       font-weight: 700;
       color: var(--ink-dark);
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.03em;
       line-height: 0.94;
+      white-space: nowrap;
     }
 
     .goal-block {
@@ -202,11 +230,13 @@
       flex-direction: column;
       align-items: flex-end;
       gap: 4px;
+      max-width: 190px;
+      text-align: right;
     }
 
     .percent-value {
       font-family: "Source Code Pro", monospace;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
@@ -216,25 +246,28 @@
 
     .goal-caption {
       font-family: "Proza Libre", sans-serif;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--ink-muted);
-      white-space: nowrap;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       align-items: baseline;
       gap: 4px;
+      line-height: 1.15;
     }
 
     .goal-caption .mono-inline {
       font-family: "Source Code Pro", monospace;
-      font-size: 26px;
+      font-size: 17px;
       font-weight: 700;
       color: var(--ink-dark);
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
-      line-height: 0.95;
+      line-height: 1.05;
+      word-break: break-word;
     }
 
     .progress-wrap {
@@ -274,32 +307,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
     .stat-pair {
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
     }
 
     .stat-label {
       font-family: "Proza Libre", sans-serif;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       color: var(--ink-muted);
+      flex-shrink: 0;
     }
 
     .stat-value {
       font-family: "Source Code Pro", monospace;
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--ink-dark);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
-    /* Bottom Expandable Multi-Bank Breakdown */
+    /* Expandable Bottom Banks Section */
     .banks-section {
       position: relative;
       z-index: 1;
@@ -390,73 +427,180 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+
+    /* MINI 2 MODE */
+    .ledger-card.mode-mini2:not(.is-expanded) {
+      width: 388px;
+      min-height: 118px;
+      max-height: 118px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .top-half {
+      height: 118px;
+      padding: 13px 18px 14px;
+      justify-content: space-between;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .header-row,
+    .ledger-card.mode-mini2:not(.is-expanded) .footer-row,
+    .ledger-card.mode-mini2:not(.is-expanded) .banks-section {
+      display: none;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .metric-caption {
+      font-size: 10px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .total-amount {
+      font-size: 38px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .percent-value {
+      font-size: 16px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .goal-block {
+      max-width: 155px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .goal-caption {
+      font-size: 9px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .goal-caption .mono-inline {
+      font-size: 14px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .progress-track {
+      height: 16px;
+    }
+
+    /* MINI 1 MODE */
+    .ledger-card.mode-mini1:not(.is-expanded) {
+      width: auto;
+      min-width: 165px;
+      max-width: 488px;
+      min-height: 74px;
+      max-height: 74px;
+      border-radius: 7px;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .top-half {
+      height: 74px;
+      padding: 10px 16px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .header-row .main-title,
+    .ledger-card.mode-mini1:not(.is-expanded) .metric-caption,
+    .ledger-card.mode-mini1:not(.is-expanded) .goal-block,
+    .ledger-card.mode-mini1:not(.is-expanded) .progress-wrap,
+    .ledger-card.mode-mini1:not(.is-expanded) .footer-row,
+    .ledger-card.mode-mini1:not(.is-expanded) .banks-section {
+      display: none;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .metrics-section {
+      order: 1;
+      padding: 0;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .header-row {
+      order: 2;
+      padding: 0;
+      border: none;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .total-amount {
+      font-size: 40px;
+      line-height: 0.92;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .bank-badge {
+      width: 38px;
+      height: 38px;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .bank-badge svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Expanded state always opens full card with bank breakdown */
+    .ledger-card.is-expanded {
+      width: 488px;
+      max-height: 588px;
+    }
   </style>
 </head>
 <body>
-  <div class="obs-frame">
-    <div class="ledger-card" id="ledger-card" role="region" aria-label="Savings Overlay">
-      <span class="corner tl"></span>
-      <span class="corner tr"></span>
-      <span class="corner bl"></span>
-      <span class="corner br"></span>
+  <div class="obs-frame" id="obs-frame">
+    <div class="scale-wrapper" id="scale-wrapper">
+      <div class="ledger-card mode-full" id="ledger-card" role="region" aria-label="Savings Overlay">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
 
-      <!-- Top Compact Section -->
-      <div class="top-half">
-        <div class="header-row">
-          <div class="main-title" id="el-title">MY SAVINGS</div>
-          <div class="bank-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 9.5L12 4l9 5.5" />
-              <path d="M4 9.5h16" />
-              <path d="M5.5 18.5h13" />
-              <path d="M3.5 20.5h17" />
-              <path d="M6.5 9.5v9" />
-              <path d="M10.2 9.5v9" />
-              <path d="M13.8 9.5v9" />
-              <path d="M17.5 9.5v9" />
-              <circle cx="12" cy="7.2" r="0.8" fill="currentColor" stroke="none" />
-            </svg>
+        <div class="top-half">
+          <div class="header-row">
+            <div class="main-title" id="el-title">MY SAVINGS</div>
+            <div class="bank-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9.5L12 4l9 5.5" />
+                <path d="M4 9.5h16" />
+                <path d="M5.5 18.5h13" />
+                <path d="M3.5 20.5h17" />
+                <path d="M6.5 9.5v9" />
+                <path d="M10.2 9.5v9" />
+                <path d="M13.8 9.5v9" />
+                <path d="M17.5 9.5v9" />
+                <circle cx="12" cy="7.2" r="0.8" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="metrics-section">
+            <div class="total-block">
+              <span class="metric-caption">TOTAL SAVINGS</span>
+              <span class="total-amount" id="el-total">$72,500</span>
+            </div>
+            <div class="goal-block">
+              <span class="percent-value" id="el-percent">72.5%</span>
+              <span class="goal-caption">
+                OF <span class="mono-inline" id="el-goal">$100,000</span> GOAL
+              </span>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72.5" id="el-progressbar">
+              <div class="progress-fill" id="el-fill"></div>
+            </div>
+          </div>
+
+          <div class="footer-row">
+            <div class="stat-pair">
+              <span class="stat-label">SAVED:</span>
+              <span class="stat-value" id="el-saved">$72,500</span>
+            </div>
+            <div class="stat-pair">
+              <span class="stat-label">REMAINING:</span>
+              <span class="stat-value" id="el-remaining">$27,500</span>
+            </div>
           </div>
         </div>
 
-        <div class="metrics-section">
-          <div class="total-block">
-            <span class="metric-caption">TOTAL SAVINGS</span>
-            <span class="total-amount" id="el-total">$72,500</span>
+        <div class="banks-section" id="banks-section">
+          <div class="banks-subhead">
+            <span class="banks-subhead-title">BANK LEDGER BREAKDOWN</span>
+            <span class="banks-subhead-count" id="banks-count">5 ACCOUNTS</span>
           </div>
-          <div class="goal-block">
-            <span class="percent-value" id="el-percent">72.5%</span>
-            <span class="goal-caption">
-              OF <span class="mono-inline" id="el-goal">$100,000</span> GOAL
-            </span>
-          </div>
+          <div class="banks-list" id="banks-list"></div>
         </div>
-
-        <div class="progress-wrap">
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72.5" id="el-progressbar">
-            <div class="progress-fill" id="el-fill"></div>
-          </div>
-        </div>
-
-        <div class="footer-row">
-          <div class="stat-pair">
-            <span class="stat-label">SAVED:</span>
-            <span class="stat-value" id="el-saved">$72,500</span>
-          </div>
-          <div class="stat-pair">
-            <span class="stat-label">REMAINING:</span>
-            <span class="stat-value" id="el-remaining">$27,500</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Expandable Bottom Banks Section -->
-      <div class="banks-section" id="banks-section">
-        <div class="banks-subhead">
-          <span class="banks-subhead-title">BANK LEDGER BREAKDOWN</span>
-          <span class="banks-subhead-count" id="banks-count">5 ACCOUNTS</span>
-        </div>
-        <div class="banks-list" id="banks-list"></div>
       </div>
     </div>
   </div>
@@ -470,6 +614,9 @@
         title: "MY SAVINGS",
         goal: 100000,
         currency: "$",
+        mode: "full",
+        scale: 100,
+        side: "right",
         expanded: false,
         banks: [
           { id: "blackwater", name: "Blackwater Bank", amount: 22500, hidden: false },
@@ -480,6 +627,8 @@
         ]
       };
 
+      const obsFrame = document.getElementById("obs-frame");
+      const scaleWrapper = document.getElementById("scale-wrapper");
       const ledgerCard = document.getElementById("ledger-card");
       const elTitle = document.getElementById("el-title");
       const elTotal = document.getElementById("el-total");
@@ -498,6 +647,15 @@
         channel = new BroadcastChannel(CHANNEL_NAME);
       } catch (e) {}
 
+      let pulseTimer = null;
+      function triggerUpdatePulse() {
+        ledgerCard.classList.add("is-updated");
+        clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(() => {
+          ledgerCard.classList.remove("is-updated");
+        }, 420);
+      }
+
       function formatMoney(amount, currency) {
         const num = Number.isFinite(amount) ? Math.max(0, amount) : 0;
         const formatted = num.toLocaleString("en-US", {
@@ -506,8 +664,25 @@
         return (currency || "$") + formatted;
       }
 
+      function normalizeMode(m) {
+        return m === "mini1" || m === "mini2" || m === "full" ? m : "full";
+      }
+
+      function normalizeSide(s) {
+        return s === "left" ? "left" : "right";
+      }
+
+      function clampScale(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return 100;
+        return Math.min(125, Math.max(75, Math.round(num)));
+      }
+
       function normalizeState(raw) {
         const merged = Object.assign({}, DEFAULT_STATE, raw || {});
+        merged.mode = normalizeMode(merged.mode);
+        merged.scale = clampScale(merged.scale);
+        merged.side = normalizeSide(merged.side);
         if (!Array.isArray(merged.banks) || merged.banks.length === 0) {
           merged.banks = DEFAULT_STATE.banks.map((b) => Object.assign({}, b));
         }
@@ -525,6 +700,9 @@
         const base = normalizeState(stored);
         if (params.has("title")) base.title = params.get("title");
         if (params.has("currency")) base.currency = params.get("currency");
+        if (params.has("mode")) base.mode = normalizeMode(params.get("mode"));
+        if (params.has("scale")) base.scale = clampScale(params.get("scale"));
+        if (params.has("side")) base.side = normalizeSide(params.get("side"));
         if (params.has("goal") && !isNaN(Number(params.get("goal")))) {
           base.goal = Math.max(1, Number(params.get("goal")));
         }
@@ -536,7 +714,7 @@
 
       let state = loadInitialState();
 
-      function render(s) {
+      function render(s, animateUpdate) {
         const banks = Array.isArray(s.banks) ? s.banks : DEFAULT_STATE.banks;
         const totalSavings = banks.reduce(
           (sum, b) => sum + Math.max(0, Number(b.amount) || 0),
@@ -548,6 +726,10 @@
         const rawPct = (totalSavings / goal) * 100;
         const clampedPct = Math.min(100, Math.max(0, rawPct));
         const remaining = Math.max(0, goal - totalSavings);
+
+        const side = normalizeSide(s.side);
+        obsFrame.classList.toggle("align-left", side === "left");
+        document.documentElement.style.setProperty("--ui-scale", (clampScale(s.scale) / 100).toFixed(2));
 
         elTitle.textContent = s.title || DEFAULT_STATE.title;
 
@@ -592,15 +774,24 @@
           });
         }
 
+        const mode = normalizeMode(s.mode);
+        ledgerCard.classList.remove("mode-full", "mode-mini1", "mode-mini2");
+        ledgerCard.classList.add("mode-" + mode);
+
         const shouldExpand = Boolean(s.expanded) && visibleBanks.length > 0;
         ledgerCard.classList.toggle("is-expanded", shouldExpand);
+        scaleWrapper.classList.toggle("is-expanded-lock", shouldExpand);
+
+        if (animateUpdate) {
+          triggerUpdatePulse();
+        }
       }
 
       if (channel) {
         channel.addEventListener("message", (event) => {
           if (event.data && event.data.type === "STATE_UPDATE") {
             state = normalizeState(event.data.payload);
-            render(state);
+            render(state, true);
           }
         });
       }
@@ -609,12 +800,12 @@
         if (event.key === STORAGE_KEY && event.newValue) {
           try {
             state = normalizeState(JSON.parse(event.newValue));
-            render(state);
+            render(state, true);
           } catch (e) {}
         }
       });
 
-      render(state);
+      render(state, false);
     })();
   </script>
 </body>
