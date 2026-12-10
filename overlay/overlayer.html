@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=500, initial-scale=1.0" />
-  <title>OBS Savings Overlay — 500×600</title>
+  <title>OBS Savings Overlay — Multi-Style 500×600</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -24,6 +24,7 @@
       --track-border: #8a6440;
       --fill-start: #5e3015;
       --fill-mid: #85461e;
+      --ui-scale: 1;
     }
 
     * {
@@ -43,7 +44,6 @@
       user-select: none;
     }
 
-    /* 500x600 outer OBS frame aligned to top so card expands downward cleanly */
     .obs-frame {
       width: 500px;
       height: 600px;
@@ -54,9 +54,20 @@
       justify-content: center;
     }
 
+    /* Proportional size scaler for both card and number/text sizes */
+    .scale-wrapper {
+      transform: scale(var(--ui-scale));
+      transform-origin: top center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
     .ledger-card {
       position: relative;
       width: 488px;
+      min-height: 284px;
       max-height: 288px;
       border-radius: 8px;
       background:
@@ -69,11 +80,11 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .ledger-card.is-expanded {
-      max-height: 588px;
+      transition:
+        width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        min-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ledger-card::before {
@@ -108,7 +119,7 @@
     .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 1.5px 1.5px; }
     .corner.br { bottom: 8px; right: 8px; border-width: 0 1.5px 1.5px 0; }
 
-    /* Top 288px Section (Compact Main Overlay View) */
+    /* FULL MODE (Default) */
     .top-half {
       position: relative;
       z-index: 1;
@@ -118,6 +129,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: opacity 0.25s ease;
     }
 
     .header-row {
@@ -150,12 +162,6 @@
       color: var(--ink-brown);
       box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
-      transition: background 0.3s ease, border-color 0.3s ease;
-    }
-
-    .ledger-card.is-expanded .bank-badge {
-      background: rgba(133, 70, 30, 0.18);
-      border-color: rgba(133, 70, 30, 0.75);
     }
 
     .bank-badge svg {
@@ -195,6 +201,8 @@
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.03em;
       line-height: 0.94;
+      white-space: nowrap;
+      transition: font-size 0.3s ease;
     }
 
     .goal-block {
@@ -252,6 +260,7 @@
         0 1px 0 rgba(255, 250, 240, 0.45);
       overflow: hidden;
       position: relative;
+      transition: height 0.3s ease;
     }
 
     .progress-fill {
@@ -299,7 +308,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Bottom Expandable Multi-Bank Breakdown */
+    /* Expandable Bottom Banks Section (Full Mode or Expanded State) */
     .banks-section {
       position: relative;
       z-index: 1;
@@ -390,73 +399,177 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+
+    /* MINI 2 MODE (Compact 388x118 card when not expanded) */
+    .ledger-card.mode-mini2:not(.is-expanded) {
+      width: 388px;
+      min-height: 118px;
+      max-height: 118px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .top-half {
+      height: 118px;
+      padding: 13px 18px 14px;
+      justify-content: space-between;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .header-row,
+    .ledger-card.mode-mini2:not(.is-expanded) .footer-row,
+    .ledger-card.mode-mini2:not(.is-expanded) .banks-section {
+      display: none;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .metric-caption {
+      font-size: 10px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .total-amount {
+      font-size: 42px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .percent-value {
+      font-size: 17px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .goal-caption {
+      font-size: 9.5px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .goal-caption .mono-inline {
+      font-size: 21px;
+    }
+
+    .ledger-card.mode-mini2:not(.is-expanded) .progress-track {
+      height: 16px;
+    }
+
+    /* MINI 1 MODE (Tight pill with amount right next to bank icon when not expanded) */
+    .ledger-card.mode-mini1:not(.is-expanded) {
+      width: auto;
+      min-width: 170px;
+      max-width: 488px;
+      min-height: 74px;
+      max-height: 74px;
+      border-radius: 7px;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .top-half {
+      height: 74px;
+      padding: 10px 16px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .header-row .main-title,
+    .ledger-card.mode-mini1:not(.is-expanded) .metric-caption,
+    .ledger-card.mode-mini1:not(.is-expanded) .goal-block,
+    .ledger-card.mode-mini1:not(.is-expanded) .progress-wrap,
+    .ledger-card.mode-mini1:not(.is-expanded) .footer-row,
+    .ledger-card.mode-mini1:not(.is-expanded) .banks-section {
+      display: none;
+    }
+
+    /* Pull bank icon right next to total amount with no wide gap */
+    .ledger-card.mode-mini1:not(.is-expanded) .metrics-section {
+      order: 1;
+      padding: 0;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .header-row {
+      order: 2;
+      padding: 0;
+      border: none;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .total-amount {
+      font-size: 42px;
+      line-height: 0.92;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .bank-badge {
+      width: 38px;
+      height: 38px;
+    }
+
+    .ledger-card.mode-mini1:not(.is-expanded) .bank-badge svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Expanded state always opens full card with bank breakdown */
+    .ledger-card.is-expanded {
+      width: 488px;
+      max-height: 588px;
+    }
   </style>
 </head>
 <body>
   <div class="obs-frame">
-    <div class="ledger-card" id="ledger-card" role="region" aria-label="Savings Overlay">
-      <span class="corner tl"></span>
-      <span class="corner tr"></span>
-      <span class="corner bl"></span>
-      <span class="corner br"></span>
+    <div class="scale-wrapper" id="scale-wrapper">
+      <div class="ledger-card mode-full" id="ledger-card" role="region" aria-label="Savings Overlay">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
 
-      <!-- Top Compact Section -->
-      <div class="top-half">
-        <div class="header-row">
-          <div class="main-title" id="el-title">MY SAVINGS</div>
-          <div class="bank-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 9.5L12 4l9 5.5" />
-              <path d="M4 9.5h16" />
-              <path d="M5.5 18.5h13" />
-              <path d="M3.5 20.5h17" />
-              <path d="M6.5 9.5v9" />
-              <path d="M10.2 9.5v9" />
-              <path d="M13.8 9.5v9" />
-              <path d="M17.5 9.5v9" />
-              <circle cx="12" cy="7.2" r="0.8" fill="currentColor" stroke="none" />
-            </svg>
+        <div class="top-half">
+          <div class="header-row">
+            <div class="main-title" id="el-title">MY SAVINGS</div>
+            <div class="bank-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9.5L12 4l9 5.5" />
+                <path d="M4 9.5h16" />
+                <path d="M5.5 18.5h13" />
+                <path d="M3.5 20.5h17" />
+                <path d="M6.5 9.5v9" />
+                <path d="M10.2 9.5v9" />
+                <path d="M13.8 9.5v9" />
+                <path d="M17.5 9.5v9" />
+                <circle cx="12" cy="7.2" r="0.8" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="metrics-section">
+            <div class="total-block">
+              <span class="metric-caption">TOTAL SAVINGS</span>
+              <span class="total-amount" id="el-total">$72,500</span>
+            </div>
+            <div class="goal-block">
+              <span class="percent-value" id="el-percent">72.5%</span>
+              <span class="goal-caption">
+                OF <span class="mono-inline" id="el-goal">$100,000</span> GOAL
+              </span>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72.5" id="el-progressbar">
+              <div class="progress-fill" id="el-fill"></div>
+            </div>
+          </div>
+
+          <div class="footer-row">
+            <div class="stat-pair">
+              <span class="stat-label">SAVED:</span>
+              <span class="stat-value" id="el-saved">$72,500</span>
+            </div>
+            <div class="stat-pair">
+              <span class="stat-label">REMAINING:</span>
+              <span class="stat-value" id="el-remaining">$27,500</span>
+            </div>
           </div>
         </div>
 
-        <div class="metrics-section">
-          <div class="total-block">
-            <span class="metric-caption">TOTAL SAVINGS</span>
-            <span class="total-amount" id="el-total">$72,500</span>
+        <div class="banks-section" id="banks-section">
+          <div class="banks-subhead">
+            <span class="banks-subhead-title">BANK LEDGER BREAKDOWN</span>
+            <span class="banks-subhead-count" id="banks-count">5 ACCOUNTS</span>
           </div>
-          <div class="goal-block">
-            <span class="percent-value" id="el-percent">72.5%</span>
-            <span class="goal-caption">
-              OF <span class="mono-inline" id="el-goal">$100,000</span> GOAL
-            </span>
-          </div>
+          <div class="banks-list" id="banks-list"></div>
         </div>
-
-        <div class="progress-wrap">
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72.5" id="el-progressbar">
-            <div class="progress-fill" id="el-fill"></div>
-          </div>
-        </div>
-
-        <div class="footer-row">
-          <div class="stat-pair">
-            <span class="stat-label">SAVED:</span>
-            <span class="stat-value" id="el-saved">$72,500</span>
-          </div>
-          <div class="stat-pair">
-            <span class="stat-label">REMAINING:</span>
-            <span class="stat-value" id="el-remaining">$27,500</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Expandable Bottom Banks Section -->
-      <div class="banks-section" id="banks-section">
-        <div class="banks-subhead">
-          <span class="banks-subhead-title">BANK LEDGER BREAKDOWN</span>
-          <span class="banks-subhead-count" id="banks-count">5 ACCOUNTS</span>
-        </div>
-        <div class="banks-list" id="banks-list"></div>
       </div>
     </div>
   </div>
@@ -470,6 +583,8 @@
         title: "MY SAVINGS",
         goal: 100000,
         currency: "$",
+        mode: "full",
+        scale: 100,
         expanded: false,
         banks: [
           { id: "blackwater", name: "Blackwater Bank", amount: 22500, hidden: false },
@@ -506,8 +621,20 @@
         return (currency || "$") + formatted;
       }
 
+      function normalizeMode(m) {
+        return m === "mini1" || m === "mini2" || m === "full" ? m : "full";
+      }
+
+      function clampScale(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return 100;
+        return Math.min(125, Math.max(75, Math.round(num)));
+      }
+
       function normalizeState(raw) {
         const merged = Object.assign({}, DEFAULT_STATE, raw || {});
+        merged.mode = normalizeMode(merged.mode);
+        merged.scale = clampScale(merged.scale);
         if (!Array.isArray(merged.banks) || merged.banks.length === 0) {
           merged.banks = DEFAULT_STATE.banks.map((b) => Object.assign({}, b));
         }
@@ -525,6 +652,8 @@
         const base = normalizeState(stored);
         if (params.has("title")) base.title = params.get("title");
         if (params.has("currency")) base.currency = params.get("currency");
+        if (params.has("mode")) base.mode = normalizeMode(params.get("mode"));
+        if (params.has("scale")) base.scale = clampScale(params.get("scale"));
         if (params.has("goal") && !isNaN(Number(params.get("goal")))) {
           base.goal = Math.max(1, Number(params.get("goal")));
         }
@@ -548,6 +677,8 @@
         const rawPct = (totalSavings / goal) * 100;
         const clampedPct = Math.min(100, Math.max(0, rawPct));
         const remaining = Math.max(0, goal - totalSavings);
+
+        document.documentElement.style.setProperty("--ui-scale", (clampScale(s.scale) / 100).toFixed(2));
 
         elTitle.textContent = s.title || DEFAULT_STATE.title;
 
@@ -591,6 +722,10 @@
             banksList.appendChild(row);
           });
         }
+
+        const mode = normalizeMode(s.mode);
+        ledgerCard.classList.remove("mode-full", "mode-mini1", "mode-mini2");
+        ledgerCard.classList.add("mode-" + mode);
 
         const shouldExpand = Boolean(s.expanded) && visibleBanks.length > 0;
         ledgerCard.classList.toggle("is-expanded", shouldExpand);
