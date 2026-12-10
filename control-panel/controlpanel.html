@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ledger Control Panel — OBS Savings Overlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@500;600;700&family=Slabo+27px&family=Source+Code+Pro:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --wood-dark: #1d1008;
+      --wood-mid: #362012;
+      --parchment-light: #f2e6cf;
+      --parchment-mid: #e6d3b1;
+      --ink-dark: #251409;
+      --ink-brown: #4a2c18;
+      --ink-muted: #6e482c;
+      --accent: #85461e;
+      --accent-hover: #a86228;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Proza Libre", sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(133, 70, 30, 0.22), transparent 60%),
+        #140b05;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      padding: 32px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .panel-shell {
+      background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+      border: 2px solid #59361e;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(242, 230, 207, 0.16);
+    }
+
+    .panel-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #c9a77c;
+      margin-bottom: 2px;
+    }
+
+    .panel-title {
+      font-family: "Slabo 27px", serif;
+      font-size: 26px;
+      color: #f2e6cf;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #e6d3b1;
+      background: rgba(133, 70, 30, 0.35);
+      border: 1px solid rgba(184, 115, 54, 0.55);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7cd96c;
+      box-shadow: 0 0 8px #7cd96c;
+    }
+
+    .ledger-sheet {
+      background: linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-mid) 100%);
+      border: 1.5px solid #5c381f;
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Expand Overlay Toggle Bar */
+    .expand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(74, 44, 24, 0.09);
+      border: 1px solid rgba(74, 44, 24, 0.28);
+      border-radius: 6px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+
+    .expand-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .expand-copy strong {
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-dark);
+    }
+
+    .expand-copy span {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 46px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #bfa680;
+      border: 1px solid #7c5836;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #faf2e2;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: #85461e;
+      border-color: #4a2c18;
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(21px);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .field input {
+      background: #faf2e2;
+      border: 1px solid #9c764e;
+      border-radius: 5px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      color: var(--ink-dark);
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input.mono {
+      font-family: "Source Code Pro", monospace;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(133, 70, 30, 0.2);
+    }
+
+    /* 5-Bank Ledger Section */
+    .banks-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px dashed rgba(74, 44, 24, 0.3);
+      padding-top: 14px;
+    }
+
+    .banks-header span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-brown);
+    }
+
+    .banks-header small {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .banks-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bank-item {
+      display: grid;
+      grid-template-columns: 1fr 150px 76px;
+      gap: 10px;
+      align-items: center;
+      background: rgba(250, 242, 226, 0.62);
+      border: 1px solid rgba(138, 100, 64, 0.45);
+      border-radius: 6px;
+      padding: 8px 10px;
+      transition: opacity 0.15s ease;
+    }
+
+    @media (max-width: 560px) {
+      .bank-item {
+        grid-template-columns: 1fr 110px 68px;
+        gap: 6px;
+      }
+    }
+
+    .bank-item.is-hidden {
+      opacity: 0.58;
+      background: rgba(216, 190, 148, 0.35);
+    }
+
+    .bank-item input {
+      background: #faf2e2;
+      border: 1px solid #b59168;
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-size: 13px;
+      color: var(--ink-dark);
+      width: 100%;
+      outline: none;
+    }
+
+    .bank-item input.mono {
+      font-family: "Source Code Pro", monospace;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bank-item input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-vis {
+      border: 1px solid #8a6440;
+      border-radius: 4px;
+      padding: 7px 6px;
+      font-family: "Proza Libre", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: #dfd0b2;
+      color: var(--ink-brown);
+      text-align: center;
+    }
+
+    .btn-vis.is-hidden {
+      background: #4a2c18;
+      color: #f2e6cf;
+      border-color: #251409;
+    }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: rgba(74, 44, 24, 0.08);
+      border: 1px dashed rgba(74, 44, 24, 0.35);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-item span:first-child {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .summary-item span:last-child {
+      font-family: "Source Code Pro", monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(180deg, #9a5325 0%, #753b16 100%);
+      border: 1px solid #b87336;
+      border-radius: 5px;
+      color: #f9efe0;
+      padding: 10px 14px;
+      font-family: "Proza Libre", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #aa5e2b 0%, #85461e 100%);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="panel-shell">
+      <div class="panel-header">
+        <div>
+          <div class="panel-kicker">OBS Browser Source</div>
+          <div class="panel-title">Ledger Control Panel</div>
+        </div>
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          Live Sync
+        </div>
+      </div>
+
+      <div class="ledger-sheet">
+        <!-- Expand Overlay Toggle -->
+        <label class="expand-bar" for="chk-expanded">
+          <div class="expand-copy">
+            <strong>Expand Savings Overlay</strong>
+            <span>Show 5-bank breakdown overlay mode</span>
+          </div>
+          <div class="toggle-switch">
+            <input type="checkbox" id="chk-expanded" />
+            <span class="toggle-slider"></span>
+          </div>
+        </label>
+
+        <!-- Title, Currency & Goal -->
+        <div class="field-grid">
+          <div class="field">
+            <label for="inp-title">Main Title</label>
+            <input id="inp-title" type="text" />
+          </div>
+          <div class="field">
+            <label for="inp-currency">Currency Symbol</label>
+            <input id="inp-currency" type="text" maxlength="6" />
+          </div>
+          <div class="field">
+            <label for="inp-goal">Savings Goal</label>
+            <input id="inp-goal" class="mono" type="number" min="1" step="500" />
+          </div>
+        </div>
+
+        <!-- 5 Banks Editor -->
+        <div class="banks-header">
+          <span>In-Game Banks (5)</span>
+          <small>Sum = Total Savings</small>
+        </div>
+        <div class="banks-editor" id="banks-editor"></div>
+
+        <!-- Live Calculated Summary -->
+        <div class="summary-strip">
+          <div class="summary-item">
+            <span>Total Savings</span>
+            <span id="sum-total">$72,500</span>
+          </div>
+          <div class="summary-item" style="text-align: center;">
+            <span>Progress</span>
+            <span id="sum-pct">72.5%</span>
+          </div>
+          <div class="summary-item" style="text-align: right;">
+            <span>Remaining</span>
+            <span id="sum-rem">$27,500</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-copy-params" type="button">Copy OBS Params</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "rdr2_savings_overlay_state";
+      const CHANNEL_NAME = "rdr2_savings_overlay";
+
+      const DEFAULT_STATE = {
+        title: "MY SAVINGS",
+        goal: 100000,
+        currency: "$",
+        expanded: false,
+        banks: [
+          { id: "blackwater", name: "Blackwater Bank", amount: 22500, hidden: false },
+          { id: "valentine", name: "Valentine Bank", amount: 15000, hidden: false },
+          { id: "rhodes", name: "Rhodes Bank", amount: 12000, hidden: false },
+          { id: "stdenis", name: "St. Denis Bank", amount: 18000, hidden: false },
+          { id: "armadillo", name: "Armadillo Bank", amount: 5000, hidden: false }
+        ]
+      };
+
+      const chkExpanded = document.getElementById("chk-expanded");
+      const inpTitle = document.getElementById("inp-title");
+      const inpCurrency = document.getElementById("inp-currency");
+      const inpGoal = document.getElementById("inp-goal");
+      const banksEditor = document.getElementById("banks-editor");
+      const sumTotal = document.getElementById("sum-total");
+      const sumPct = document.getElementById("sum-pct");
+      const sumRem = document.getElementById("sum-rem");
+      const btnCopy = document.getElementById("btn-copy-params");
+
+      let channel = null;
+      try {
+        channel = new BroadcastChannel(CHANNEL_NAME);
+      } catch (e) {}
+
+      function normalizeState(raw) {
+        const merged = Object.assign({}, DEFAULT_STATE, raw || {});
+        if (!Array.isArray(merged.banks) || merged.banks.length === 0) {
+          merged.banks = DEFAULT_STATE.banks.map((b) => Object.assign({}, b));
+        }
+        return merged;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return normalizeState(JSON.parse(raw));
+        } catch (e) {}
+        return normalizeState(DEFAULT_STATE);
+      }
+
+      let state = loadState();
+
+      function formatMoney(amount, currency) {
+        const num = Math.max(0, Number(amount) || 0);
+        return (currency || "$") + num.toLocaleString("en-US", {
+          maximumFractionDigits: num % 1 === 0 ? 0 : 2
+        });
+      }
+
+      function renderBanksEditor(s) {
+        banksEditor.innerHTML = "";
+        s.banks.forEach((bank, idx) => {
+          const row = document.createElement("div");
+          row.className = "bank-item" + (bank.hidden ? " is-hidden" : "");
+
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.value = bank.name;
+          nameInput.setAttribute("aria-label", "Bank name");
+          nameInput.addEventListener("input", () => {
+            const nextBanks = state.banks.map((b, i) =>
+              i === idx ? Object.assign({}, b, { name: nameInput.value }) : b
+            );
+            publish({ banks: nextBanks }, false);
+          });
+
+          const amtInput = document.createElement("input");
+          amtInput.type = "number";
+          amtInput.min = "0";
+          amtInput.step = "100";
+          amtInput.className = "mono";
+          amtInput.value = bank.amount;
+          amtInput.setAttribute("aria-label", "Bank balance");
+          amtInput.addEventListener("input", () => {
+            const nextBanks = state.banks.map((b, i) =>
+              i === idx
+                ? Object.assign({}, b, { amount: Math.max(0, Number(amtInput.value) || 0) })
+                : b
+            );
+            publish({ banks: nextBanks }, false);
+          });
+
+          const visBtn = document.createElement("button");
+          visBtn.type = "button";
+          visBtn.className = "btn-vis" + (bank.hidden ? " is-hidden" : "");
+          visBtn.textContent = bank.hidden ? "Hidden" : "Shown";
+          visBtn.title = "Toggle visibility in expanded overlay";
+          visBtn.addEventListener("click", () => {
+            const nextBanks = state.banks.map((b, i) =>
+              i === idx ? Object.assign({}, b, { hidden: !b.hidden }) : b
+            );
+            publish({ banks: nextBanks }, true);
+          });
+
+          row.appendChild(nameInput);
+          row.appendChild(amtInput);
+          row.appendChild(visBtn);
+          banksEditor.appendChild(row);
+        });
+      }
+
+      function syncSummaryAndInputs(s, rebuildBanks) {
+        chkExpanded.checked = Boolean(s.expanded);
+        inpTitle.value = s.title;
+        inpCurrency.value = s.currency || "$";
+        inpGoal.value = s.goal;
+
+        const total = s.banks.reduce(
+          (sum, b) => sum + Math.max(0, Number(b.amount) || 0),
+          0
+        );
+        const goal = Math.max(1, Number(s.goal) || 1);
+        const pct = (total / goal) * 100;
+        const rem = Math.max(0, goal - total);
+        const curr = s.currency || "$";
+
+        sumTotal.textContent = formatMoney(total, curr);
+        sumPct.textContent = pct.toFixed(1) + "%";
+        sumRem.textContent = formatMoney(rem, curr);
+
+        if (rebuildBanks) {
+          renderBanksEditor(s);
+        }
+      }
+
+      function publish(patch, rebuildBanks) {
+        state = normalizeState(Object.assign({}, state, patch));
+        syncSummaryAndInputs(state, rebuildBanks);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        if (channel) {
+          channel.postMessage({ type: "STATE_UPDATE", payload: state });
+        }
+      }
+
+      chkExpanded.addEventListener("change", () =>
+        publish({ expanded: chkExpanded.checked }, false)
+      );
+      inpTitle.addEventListener("input", () =>
+        publish({ title: inpTitle.value }, false)
+      );
+      inpCurrency.addEventListener("input", () =>
+        publish({ currency: inpCurrency.value || "$" }, true)
+      );
+      inpGoal.addEventListener("input", () =>
+        publish({ goal: Math.max(1, Number(inpGoal.value) || 1) }, false)
+      );
+
+      btnCopy.addEventListener("click", async () => {
+        const q = new URLSearchParams({
+          goal: state.goal,
+          expanded: state.expanded ? "1" : "0"
+        });
+        try {
+          await navigator.clipboard.writeText("?" + q.toString());
+          const prev = btnCopy.textContent;
+          btnCopy.textContent = "Copied!";
+          setTimeout(() => {
+            btnCopy.textContent = prev;
+          }, 1200);
+        } catch (e) {}
+      });
+
+      if (channel) {
+        channel.addEventListener("message", (event) => {
+          if (event.data && event.data.type === "STATE_UPDATE") {
+            state = normalizeState(event.data.payload);
+            syncSummaryAndInputs(state, true);
+          }
+        });
+      }
+
+      window.addEventListener("storage", (event) => {
+        if (event.key === STORAGE_KEY && event.newValue) {
+          try {
+            state = normalizeState(JSON.parse(event.newValue));
+            syncSummaryAndInputs(state, true);
+          } catch (e) {}
+        }
+      });
+
+      syncSummaryAndInputs(state, true);
+    })();
+  </script>
+</body>
+</html>
